@@ -1,10 +1,21 @@
 using GLMS_ST10435598_POE.Components;
+using GLMS_ST10435598_POE.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+var dataDirectory = Path.Combine(builder.Environment.ContentRootPath, "Data");
+
+var connectionString =
+builder.Configuration.GetConnectionString("DefaultConnection")?
+.Replace("[DataPath]", dataDirectory);
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
