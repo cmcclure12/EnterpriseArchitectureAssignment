@@ -6,7 +6,7 @@ namespace GLMS_ST10435598_POE.Repositories
     {
         Task<List<ServiceRequest>> GetAllServiceRequestsAsync();
         Task<ServiceRequest?> GetServiceRequestByIdAsync(int serviceRequestId);
-        Task<ServiceRequest?> GetServiceRequestByContractIdAsync(int contractId);
+        Task<List<ServiceRequest>> GetServiceRequestByContractIdAsync(int contractId);
         Task InsertServiceRequestAsync(ServiceRequest serviceRequest);
         Task DeleteServiceRequestAsync(int serviceRequestId);
         Task UpdateServiceRequestAsync(ServiceRequest serviceRequest);

@@ -22,9 +22,9 @@ namespace GLMS_ST10435598_POE.Repositories
             return await _context.ServiceRequests.FindAsync(serviceRequestId);
         }
 
-        public async Task<ServiceRequest?> GetServiceRequestByContractIdAsync(int contractId)
+        public async Task<List<ServiceRequest>> GetServiceRequestByContractIdAsync(int contractId)
         {
-            return await _context.ServiceRequests.FirstOrDefaultAsync(s => s.ContractId == contractId);
+            return await _context.ServiceRequests.Where(s => s.ContractId == contractId).ToListAsync();
         }
 
         public async Task InsertServiceRequestAsync(ServiceRequest serviceRequest)
