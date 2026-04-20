@@ -1,5 +1,6 @@
 using GLMS_ST10435598_POE.Components;
 using GLMS_ST10435598_POE.Data;
+using GLMS_ST10435598_POE.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,8 @@ builder.Configuration.GetConnectionString("DefaultConnection")?
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseSqlServer(connectionString));
+
+builder.Services.AddHttpClient<CurrencyConversionService>();
 
 var app = builder.Build();
 
