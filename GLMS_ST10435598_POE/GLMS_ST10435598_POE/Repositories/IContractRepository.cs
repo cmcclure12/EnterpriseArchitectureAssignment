@@ -13,6 +13,7 @@ namespace GLMS_ST10435598_POE.Repositories
         Task UpdateContractAsync(Contract contract);
         Task<bool> ContractExistsAsync(int contractId);
         Task UpdateStatusAsync(int id, string newStatus);
+        Task<List<Contract>> GetContractsByClientIdAsync(int clientId);
 
     }
 }

@@ -69,6 +69,11 @@ namespace GLMS_ST10435598_POE.Repositories
             }
         }
 
+        public async Task<List<Contract>> GetContractsByClientIdAsync(int clientId)
+        {
+            return await _context.Contracts.Where(c => c.ClientId == clientId).ToListAsync();
+        }
+
 
     }
 }
