@@ -32,7 +32,7 @@ namespace GLMS_ST10435598_POE.Services
             return client;
         }
 
-        public async Task InsertClientAsync(string firstName, string lastName, string phoneNumber, string email, string region)
+        public async Task<Client> InsertClientAsync(string firstName, string lastName, string phoneNumber, string email, string region)
         {
             if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) || string.IsNullOrEmpty(phoneNumber) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(region))
             {
@@ -62,6 +62,7 @@ namespace GLMS_ST10435598_POE.Services
                 Region = region
             };
             await _clientRepository.InsertClientAsync(newClient);
+            return newClient;
         }
 
         public async Task DeleteClientAsync(int clientId)

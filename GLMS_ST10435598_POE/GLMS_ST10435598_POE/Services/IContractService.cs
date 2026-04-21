@@ -10,7 +10,7 @@ namespace GLMS_ST10435598_POE.Services
         Task<List<Contract>>GetContractsByFilterAsync(DateOnly? startDate, DateOnly? endDate, string? status);
         Task<List<Contract>>GetActiveContractsAsync();
         Task<List<Contract>> GetContractByClientIdAsync(int clientId);
-        Task InsertContractAsync(int clientId, DateOnly startDate, DateOnly endDate, string serviceLevel, IBrowserFile contractPdf);
+        Task InsertContractAsync(int clientId, DateOnly startDate, DateOnly endDate, string serviceLevel, IFormFile contractPdf);
         Task DeleteContractAsync(int contractId);
         Task UpdateContractStatusAsync(int contractId, string newStatus);
         Task UpdateContractAsync(int contractId, int clientId, DateOnly startDate, DateOnly endDate, string serviceLevel);

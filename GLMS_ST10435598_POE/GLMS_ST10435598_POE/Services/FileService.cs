@@ -11,7 +11,7 @@ namespace GLMS_ST10435598_POE.Services
             _environment = environment;
         }
 
-        public async Task<string> SaveContractFile(IBrowserFile contractPDF, int contractId) 
+        public async Task<string> SaveContractFile(IFormFile contractPDF, int contractId) 
         {
             if (contractPDF == null)
             {
@@ -34,11 +34,11 @@ namespace GLMS_ST10435598_POE.Services
                 throw new ArgumentException("Only PDF files are allowed.");
             }
             // reference: https://ravindradevrani.medium.com/upload-files-in-blazor-server-04dc5c7776b9
-            var maxFileSize = 20 * 1024 * 1024; // 20 MB
+            //var maxFileSize = 20 * 1024 * 1024; // 20 MB
             var uniqueFileName = $"Contract_{contractId}_{Guid.NewGuid()}{contractExtension}";
             var filePath = Path.Combine(uploadDirectory, uniqueFileName);
             await using var fileStream = new FileStream(filePath, FileMode.Create);
-            await contractPDF.OpenReadStream(maxFileSize).CopyToAsync(fileStream);
+            await contractPDF.OpenReadStream().CopyToAsync(fileStream);
             return uniqueFileName;
         }
 

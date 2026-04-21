@@ -66,7 +66,7 @@ namespace GLMS_ST10435598_POE.Services
         }
 
 
-        public async Task InsertContractAsync(int clientId, DateOnly startDate, DateOnly endDate, string serviceLevel, IBrowserFile contractPdf)
+        public async Task InsertContractAsync(int clientId, DateOnly startDate, DateOnly endDate, string serviceLevel, IFormFile contractPdf)
         { 
             string uniqueFileName;
             var clientExists = await _clientRepository.ClientExistsAsync(clientId);
