@@ -56,7 +56,7 @@ namespace GLMS_ST10435598_POE.Services
             return await _contractRepository.GetContractsByStatusAsync("Active");
         }
 
-        public async Task <List<Contract>> GetContractsByClientIdAsync(int clientId) 
+        public async Task <List<Contract>> GetContractByClientIdAsync(int clientId) 
         {
             if (clientId <= 0 ) 
             {

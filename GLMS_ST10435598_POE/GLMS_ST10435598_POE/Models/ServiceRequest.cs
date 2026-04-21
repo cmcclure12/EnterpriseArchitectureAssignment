@@ -16,12 +16,12 @@ public class ServiceRequest
 
     [Required]
     [Column(TypeName = "decimal(18, 2)")]
-    [Range(0,double.MaxValue)]
+    [Range(1,double.MaxValue)]
     public decimal Cost { get; set; }
 
     [Required]
     [Column(TypeName = "decimal(18, 2)")]
-    [Range(0,double.MaxValue)]
+    [Range(1,double.MaxValue)]
     public decimal CostUsd { get; set; }
 
     [Required]
