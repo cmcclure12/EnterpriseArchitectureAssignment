@@ -19,7 +19,7 @@ namespace GLMS_ST10435598_POE.Factories
             {
                 throw new ArgumentException("Please attach a contract");
             }
-            if (string.IsNullOrEmpty(serviceLevel) && !serviceLevel.Equals("Standard") && !serviceLevel.Equals("Premium") && !serviceLevel.Equals("Express")) 
+            if (string.IsNullOrEmpty(serviceLevel) || (!serviceLevel.Equals("Standard") && !serviceLevel.Equals("Premium") && !serviceLevel.Equals("Express")))
             {
                 throw new ArgumentException("Ensure Service Level is Standard, Premium or Express");
             }

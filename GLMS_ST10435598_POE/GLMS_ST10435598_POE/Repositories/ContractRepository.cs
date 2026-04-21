@@ -17,7 +17,7 @@ namespace GLMS_ST10435598_POE.Repositories
             return await _context.Contracts.ToListAsync();
         }
 
-        public async Task<Contract?> GetContractByIdAsync(int contractId) 
+        public async Task<Contract> GetContractByIdAsync(int contractId) 
         {
             return await _context.Contracts.FindAsync(contractId);
         }
@@ -30,6 +30,26 @@ namespace GLMS_ST10435598_POE.Repositories
         public async Task<List<Contract>> GetContractsByStatusAsync(string? status) 
         {
             return await _context.Contracts.Where(c=> c.Status == status).ToListAsync();
+        }
+
+        public async Task<List<Contract>> GetContractsByFilterAsync(DateOnly? startDate, DateOnly? endDate, string? status) 
+        {
+            if (startDate == null && endDate == null && string.IsNullOrEmpty(status))
+            {
+                return await GetAllContractsAsync();
+            }
+            if (string.IsNullOrEmpty(status))
+            {
+                return await GetContractsByDateAsync(startDate, endDate);
+            }
+            if (startDate == null || endDate == null)
+            {
+                return await GetContractsByStatusAsync(status);
+            }
+            else 
+            {
+                return await _context.Contracts.Where(c => c.StartDate >= startDate && c.EndDate <= endDate && c.Status == status).ToListAsync();
+            }
         }
 
         public async Task InsertContractAsync(Contract contract)
