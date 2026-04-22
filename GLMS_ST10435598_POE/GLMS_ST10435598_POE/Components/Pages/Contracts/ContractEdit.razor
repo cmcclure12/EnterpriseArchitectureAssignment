@@ -8,6 +8,11 @@
 
 
 <h1>Edit a Contracts Details</h1>
+@if (contract == null)
+{
+    <p><em>Loading...</em></p>
+}
+else{
 
             <EditForm Model="@contract" OnValidSubmit="HandleValidSubmit">
                 <DataAnnotationsValidator />
@@ -50,7 +55,7 @@
                 </div>
             </EditForm>
         }
-
+        }
 
 @code {
     [Parameter] public int id { get; set; }

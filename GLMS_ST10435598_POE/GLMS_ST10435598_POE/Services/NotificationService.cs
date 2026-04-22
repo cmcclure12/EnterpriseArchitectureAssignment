@@ -26,9 +26,12 @@ namespace GLMS_ST10435598_POE.Services
                 .WithAutomaticReconnect()
                 .Build();
 
-            _hubConnection.On<int, string>("ReceivedNotification", (contractId, newStatus) =>
+            _hubConnection.On<int, string>("ContractStatusUpdated", async (contractId, newStatus) =>
             {
-                OnMessageReceived?.Invoke(contractId, newStatus);
+                if (OnMessageReceived != null)
+                {
+                    await OnMessageReceived.Invoke(contractId, newStatus);
+                }
             });
 
             await _hubConnection.StartAsync();

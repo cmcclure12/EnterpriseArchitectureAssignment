@@ -1,4 +1,4 @@
-﻿@page "/ContractHome"
+﻿@page "/ContractCreate"
 @using GLMS_ST10435598_POE.DTO_s
 @inject HttpClient Http
 @inject NavigationManager Navigation
@@ -6,6 +6,10 @@
 
 <h1>Create a New Contract</h1>
 
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
 <div class="card shadow-sm border-0">
     <div class="card-header bg-primary text-white">
         <h5 class="mb-0">Contract Details</h5>
@@ -66,6 +70,7 @@
     private ContractDto contract = new ContractDto();
     private List<ClientDto> clients = new();
     private IBrowserFile uploadedFile;
+    private string errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -79,6 +84,7 @@
 
     private async Task HandleValidSubmit()
     {
+        errorMessage = "";
         using var content = new MultipartFormDataContent();
         content.Add(new StringContent(contract.ClientId.ToString()), "ClientId");
         content.Add(new StringContent(contract.StartDate.ToString("yyyy-MM-dd")), "StartDate");
@@ -91,13 +97,15 @@
             var fileContent = new StreamContent(uploadedFile.OpenReadStream(maxAllowedSize:1024 * 1024 * 15));
             fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(uploadedFile.ContentType);
             content.Add(fileContent, "file", uploadedFile.Name);
-            // Add contract data as JSON
-            // var contractJson = System.Text.Json.JsonSerializer.Serialize(contract);
-            // content.Add(new StringContent(contractJson, System.Text.Encoding.UTF8, "application/json"), "contract");
+
             var response = await Http.PostAsync("api/Contract", content);
             if (response.IsSuccessStatusCode)
             {
                 Navigation.NavigateTo("/ContractHome");
+            }
+            else
+            {
+                errorMessage = "Failed to create contract. Please try again.";
             }
         }
 

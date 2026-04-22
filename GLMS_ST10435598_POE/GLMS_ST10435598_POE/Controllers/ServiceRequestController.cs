@@ -14,7 +14,7 @@ namespace GLMS_ST10435598_POE.Controllers
         {
             _serviceRequestService = serviceRequestService;
         }
-        [HttpGet]
+        [HttpGet("GetServiceRequests")]
         public async Task<ActionResult> GetServiceRequests()
         {
             try

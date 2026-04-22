@@ -65,9 +65,9 @@
                 </td>
                 <td>
                     <a href="api/file/DownloadFile/@item.Id" class="btn btn-sm btn-outline-info" download>
-                        <i class="bi bi-download"></i> Download PDF
+                        <i class="bi bi-download"></i> Download Contract for Client ID: @item.ClientId
                     </a>
-                    <button class="btn btn-sm btn-primary" @onclick='() => Navigation.NavigateTo($"/ContractDetail/{item.Id}")'>View</button>
+                    @* <button class="btn btn-sm btn-primary" @onclick='() => Navigation.NavigateTo($"/ContractDetail/{item.Id}")'>View</button> *@
                     <button class="btn btn-sm btn-warning" @onclick='() => Navigation.NavigateTo($"/ContractEdit/{item.Id}")'>Edit</button>
                     <button class="btn btn-sm btn-danger" @onclick="() => DeleteContract(item.Id)">Delete</button>
                 </td>
@@ -111,7 +111,7 @@
 
     private async Task GetContracts()
     {
-        contracts = await Http.GetFromJsonAsync<List<ContractDto>>("api/Contract") ?? new();
+        contracts = await Http.GetFromJsonAsync<List<ContractDto>>("api/Contract/GetContracts") ?? new();
         StateHasChanged();
     }
 
@@ -135,8 +135,13 @@
             return;    
 
         }
-        await Http.PatchAsJsonAsync($"api/Contract/UpdateStatus/{id}", newStatus);
-        await GetContracts();
+        var statusUpdate = new ContractDto{ Status = newStatus };  
+        var response = await Http.PatchAsJsonAsync($"api/Contract/{id}/status", statusUpdate);
+        if (response.IsSuccessStatusCode)
+        {
+            await GetContracts();
+        }
+       
     }
 
 
@@ -151,7 +156,7 @@
 
         };
 
-        var buildQuery = QueryHelpers.AddQueryString("api/Contract", query);
+        var buildQuery = QueryHelpers.AddQueryString("api/Contract/GetContracts", query);
 
         contracts = await Http.GetFromJsonAsync<List<ContractDto>>(buildQuery) ?? new();
     }

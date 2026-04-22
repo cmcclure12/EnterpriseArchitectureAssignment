@@ -77,6 +77,7 @@ else
         if (response.IsSuccessStatusCode)
         {
             await GetClients("Client deleted successfully.");
+            StateHasChanged();
         }
         else
         {

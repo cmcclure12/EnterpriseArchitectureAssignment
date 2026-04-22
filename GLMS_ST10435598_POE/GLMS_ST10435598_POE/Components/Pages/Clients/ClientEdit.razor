@@ -5,34 +5,39 @@
 @rendermode InteractiveServer
 
 <h1>Edit a Clients Details</h1>
-
-<EditForm Model="@client" OnValidSubmit="HandleValidSubmit">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
-    <div class="mb-3">
-        <label for="firstName" class="form-label">First Name</label>
-        <InputText id="firstName" class="form-control" @bind-Value="client.FirstName" />
-    </div>
-    <div class="mb-3">
-        <label for="lastName" class="form-label">Last Name</label>
-        <InputText id="lastName" class="form-control" @bind-Value="client.LastName" />
-    </div>
-    <div class="mb-3">
-        <label for="email" class="form-label">Email</label>
-        <InputText id="email" type="email" class="form-control" @bind-Value="client.Email" />
-    </div>
-    <div class="mb-3">
-        <label for="phoneNumber" class="form-label">Phone Number</label>
-        <InputText id="phoneNumber" type="tel" class="form-control" @bind-Value="client.PhoneNumber" />
-    </div>
-    <div class="mb-3">
-        <label for="region" class="form-label">Region</label>
-        <InputText id="region" class="form-control" @bind-Value="client.Region" />
-    </div>
-    <button type="submit" class="btn btn-primary">Save Changes</button>
-    <button type="button" class="btn btn-secondary" @onclick='() => Navigation.NavigateTo("/ClientHome")'>Cancel</button>
-</EditForm>
-
+@if (client == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <EditForm Model="@client" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="mb-3">
+            <label for="firstName" class="form-label">First Name</label>
+            <InputText id="firstName" class="form-control" @bind-Value="client.FirstName" />
+        </div>
+        <div class="mb-3">
+            <label for="lastName" class="form-label">Last Name</label>
+            <InputText id="lastName" class="form-control" @bind-Value="client.LastName" />
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" type="email" class="form-control" @bind-Value="client.Email" />
+        </div>
+        <div class="mb-3">
+            <label for="phoneNumber" class="form-label">Phone Number</label>
+            <InputText id="phoneNumber" type="tel" class="form-control" @bind-Value="client.PhoneNumber" />
+        </div>
+        <div class="mb-3">
+            <label for="region" class="form-label">Region</label>
+            <InputText id="region" class="form-control" @bind-Value="client.Region" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button type="button" class="btn btn-secondary" @onclick='() => Navigation.NavigateTo("/ClientHome")'>Cancel</button>
+    </EditForm>
+}
 @code {
     [Parameter] public int id { get; set; }
     private ClientDto client;

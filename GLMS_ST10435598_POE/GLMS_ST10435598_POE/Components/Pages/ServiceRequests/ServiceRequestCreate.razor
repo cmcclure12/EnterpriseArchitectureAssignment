@@ -7,6 +7,11 @@
 
 <h3>ServiceRequestCreate</h3>
 
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
 <div class="card shadow-sm border-0">
     <div class="card-header bg-primary text-white">
         <h5 class="mb-0">Request Details</h5>
@@ -23,7 +28,7 @@
                         <option value="0">-- Select Active Contract --</option>
                         @foreach (var contract in activeContracts)
                         {
-                            <option value="@contract.Id">Contract #@contract.Id - @contract.ClientId</option>
+                            <option value="@contract.Id">Contract Number:@contract.Id - Client Number: @contract.ClientId</option>
                         }
                     </InputSelect>
                 </div>
@@ -45,11 +50,7 @@
                     </div>
                 </div>
 
-                @* ZAR Equivalent (Read Only) *@
-                <div class="col-md-6">
-                    <label class="form-label fw-bold">ZAR Equivalent</label>
-                    <input type="text" class="form-control bg-light" value="@zarAmount" readonly />
-                </div>
+    
 
                 @* Status Dropdown *@
                 <div class="col-md-6">
@@ -75,6 +76,7 @@
     private ServiceRequestDto request = new();
     private List<ContractDto> activeContracts = new();
     private decimal zarAmount;
+    private string errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -97,10 +99,16 @@
 
     private async Task HandleValidSubmit()
     {
+        errorMessage = "";
         var submit = await Http.PostAsJsonAsync("api/ServiceRequest", request);
         if (submit.IsSuccessStatusCode)
         {
             Navigation.NavigateTo("/ServiceRequestHome");
+        }
+        else
+        {
+            errorMessage = "Failed to create service request. Please try again.";
+        
         }
     }
 }

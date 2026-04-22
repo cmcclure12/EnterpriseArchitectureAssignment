@@ -17,12 +17,12 @@ namespace GLMS_ST10435598_POE.Controllers
             _contractService = contractService;
         }
 
-        [HttpGet("download/{contractId}")]
-        public async Task<ActionResult> DownloadFile(int contractId) 
+        [HttpGet("DownloadFile/{id}")]
+        public async Task<ActionResult> DownloadFile(int id) 
         {
             try
             {
-                var contract = await _contractService.GetContractByContractIdAsync(contractId);
+                var contract = await _contractService.GetContractByContractIdAsync(id);
                 var fullPath = await _fileService.GetContractPdfPath(contract.ContractPath);
                 return PhysicalFile(fullPath, "application/pdf", Path.GetFileName(fullPath));
             }

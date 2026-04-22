@@ -18,7 +18,7 @@ namespace GLMS_ST10435598_POE.Controllers
 
         }
 
-        [HttpGet]
+        [HttpGet("GetAllClients")]
         public async Task<ActionResult<List<Client>>> GetAllClients() 
         {
             try
@@ -79,7 +79,7 @@ namespace GLMS_ST10435598_POE.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("DeleteClient/{id}")]
         public async Task<ActionResult> DeleteClient(int id)
         {
             try

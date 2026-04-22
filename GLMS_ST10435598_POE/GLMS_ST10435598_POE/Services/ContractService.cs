@@ -156,7 +156,7 @@ namespace GLMS_ST10435598_POE.Services
                     }
                 }
             }
-            await _hubContext.Clients.All.SendAsync("ReceivedNotification", $"Contract {contractId} status updated to {newStatus}");
+            await _hubContext.Clients.All.SendAsync("ContractStatusUpdated", contractId, newStatus);
 
 
             //await _contractNotifier.NotifyObserverAsync(contractId, newStatus);
@@ -170,9 +170,9 @@ namespace GLMS_ST10435598_POE.Services
             {
                 throw new InvalidOperationException("Contract with the provided ID does not exist.");
             }
-
+            var fileName = contract.ContractPath;
             await _contractRepository.DeleteContractAsync(contractId);
-            await _fileService.DeleteContractFile(contract.ContractPath);
+            await _fileService.DeleteContractFile(fileName);
         }
 
     }

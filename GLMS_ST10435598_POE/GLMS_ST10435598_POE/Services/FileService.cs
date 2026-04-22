@@ -26,7 +26,7 @@ namespace GLMS_ST10435598_POE.Services
                 Directory.CreateDirectory(uploadDirectory);
             }
 
-            string contractExtension = Path.GetExtension(contractPDF.Name);
+            string contractExtension = Path.GetExtension(contractPDF.FileName);
             const string allowedContractExtension = ".pdf";
 
             if (contractExtension.ToLower() != allowedContractExtension) 
@@ -44,15 +44,19 @@ namespace GLMS_ST10435598_POE.Services
 
         public async Task DeleteContractFile(string contractPdfPath) 
         {
+            if (string.IsNullOrEmpty(contractPdfPath)) 
+            {
+                return;
+            }
             var fullContractPath  =  await GetContractPdfPath(contractPdfPath);
             if(File.Exists(fullContractPath))
             {
                 File.Delete(fullContractPath);
             }
-            else 
-            {
-                throw new FileNotFoundException("Contract PDF not found.", fullContractPath);
-            }
+            //else 
+            //{
+            //    throw new FileNotFoundException("Contract PDF not found.", fullContractPath);
+            //}
         }
 
         public async Task<string> GetContractPdfPath(string contractPdfPath) 

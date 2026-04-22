@@ -17,8 +17,8 @@ namespace GLMS_ST10435598_POE.Controllers
             _contractService = contractService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult> GetContracts(DateOnly? startDate, DateOnly? endDate, string? status) 
+        [HttpGet("GetContracts")] 
+        public async Task<ActionResult> GetContracts([FromQuery]DateOnly? startDate, [FromQuery]DateOnly? endDate, [FromQuery]string? status) 
         {
             try
             {
@@ -32,7 +32,7 @@ namespace GLMS_ST10435598_POE.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpGet("GetActiveContracts")]
         public async Task<ActionResult> GetActiveContracts()
         {
             try
@@ -62,11 +62,11 @@ namespace GLMS_ST10435598_POE.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> CreateContract(ContractDto contractDto, IFormFile contractPdf) 
+        public async Task<ActionResult> CreateContract([FromForm]ContractDto contractDto, IFormFile file) 
         {
             try
             {
-                 await _contractService.InsertContractAsync(contractDto.ClientId, contractDto.StartDate, contractDto.EndDate, contractDto.ServiceLevel, contractPdf);
+                 await _contractService.InsertContractAsync(contractDto.ClientId, contractDto.StartDate, contractDto.EndDate, contractDto.ServiceLevel, file);
                 return Ok("Contract created successfully.");
             }
             catch (ArgumentException ex)
@@ -116,7 +116,7 @@ namespace GLMS_ST10435598_POE.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("DeleteContract/{id}")]
         public async Task<ActionResult> DeleteContract(int id) 
         {
             try
