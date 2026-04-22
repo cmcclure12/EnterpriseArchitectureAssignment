@@ -54,14 +54,14 @@ builder.Services.AddControllers();
 //        BaseAddress = new Uri(nav.BaseUri)
 //    };
 //});
-builder.Services.AddHttpContextAccessor(); // 1. Add this
+builder.Services.AddHttpContextAccessor(); 
 
 builder.Services.AddScoped(sp =>
 {
     var context = sp.GetRequiredService<IHttpContextAccessor>();
     var request = context.HttpContext?.Request;
 
-    // 2. This grabs whatever URL the lecturer is actually using
+    
     var host = request != null ? $"{request.Scheme}://{request.Host}/" : "https://localhost:7014/";
 
     return new HttpClient { BaseAddress = new Uri(host) };

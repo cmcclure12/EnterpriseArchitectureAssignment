@@ -70,45 +70,71 @@
     private ContractDto contract = new ContractDto();
     private List<ClientDto> clients = new();
     private IBrowserFile uploadedFile;
-    private string errorMessage;
+    private string errorMessage = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
-        clients = await Http.GetFromJsonAsync<List<ClientDto>>("api/Client/GetAllClients") ?? new List<ClientDto>();
+        try
+        {
+            clients = await Http.GetFromJsonAsync<List<ClientDto>>("api/Client/GetAllClients") ?? new List<ClientDto>();
+        }
+        catch(Exception ex)
+        {
+            errorMessage = "Error loading clients: " + ex.Message;
+        }
     }
 
     private void OnInputFileChange(InputFileChangeEventArgs e)
     {
-        uploadedFile = e.File;
+        var fileExtension = Path.GetExtension(e.File.Name).ToLower();
+        if (fileExtension != ".pdf")
+        {
+            errorMessage = "Only PDF files are allowed.";
+            uploadedFile = null;
+        }
+        else
+        {
+            uploadedFile = e.File;
+        }
     }
 
     private async Task HandleValidSubmit()
     {
         errorMessage = "";
-        // adding contract details to multipart form data to send to the controller with the uploaded file
-        using var content = new MultipartFormDataContent();
-        content.Add(new StringContent(contract.ClientId.ToString()), "ClientId");
-        content.Add(new StringContent(contract.StartDate.ToString("yyyy-MM-dd")), "StartDate");
-        content.Add(new StringContent(contract.EndDate.ToString("yyyy-MM-dd")), "EndDate");
-        content.Add(new StringContent(contract.ServiceLevel), "ServiceLevel");
-
-        if (uploadedFile != null)
+        try
         {
-            
-            var fileContent = new StreamContent(uploadedFile.OpenReadStream(maxAllowedSize:1024 * 1024 * 15));
-            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(uploadedFile.ContentType);
-            content.Add(fileContent, "file", uploadedFile.Name);
+            // adding contract details to multipart form data to send to the controller with the uploaded file
+            using var content = new MultipartFormDataContent();
+            content.Add(new StringContent(contract.ClientId.ToString()), "ClientId");
+            content.Add(new StringContent(contract.StartDate.ToString("yyyy-MM-dd")), "StartDate");
+            content.Add(new StringContent(contract.EndDate.ToString("yyyy-MM-dd")), "EndDate");
+            content.Add(new StringContent(contract.ServiceLevel), "ServiceLevel");
 
-            var response = await Http.PostAsync("api/Contract", content);
-            if (response.IsSuccessStatusCode)
+            if (uploadedFile != null)
             {
-                Navigation.NavigateTo("/ContractHome");
+
+                var fileContent = new StreamContent(uploadedFile.OpenReadStream(maxAllowedSize: 1024 * 1024 * 15));
+                fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(uploadedFile.ContentType);
+                content.Add(fileContent, "file", uploadedFile.Name);
+
+                var response = await Http.PostAsync("api/Contract", content);
+                if (response.IsSuccessStatusCode)
+                {
+                    Navigation.NavigateTo("/ContractHome");
+                }
+                else{
+                    errorMessage = "Error creating contract";
+                }
+                
             }
             else
             {
-                errorMessage = "Failed to create contract. Please try again.";
+                errorMessage = "Please upload a contract PDF.";
             }
         }
-
+        catch (Exception ex)
+        {
+            errorMessage = "Error creating contract: " + ex.Message;
+        }
     }
     }
