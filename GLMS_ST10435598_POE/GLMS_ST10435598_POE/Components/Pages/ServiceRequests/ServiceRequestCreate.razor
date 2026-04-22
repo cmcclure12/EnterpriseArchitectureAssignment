@@ -21,7 +21,7 @@
             <DataAnnotationsValidator />
 
             <div class="row g-3">
-                @* Contract Dropdown *@
+                
                 <div class="col-md-12">
                     <label class="form-label fw-bold">Active Contract</label>
                     <InputSelect class="form-select" @bind-Value="request.ContractId">
@@ -33,26 +33,22 @@
                     </InputSelect>
                 </div>
 
-                @* Description *@
                 <div class="col-md-12">
                     <label class="form-label fw-bold">Description</label>
                     <InputTextArea class="form-control" @bind-Value="request.Description" rows="3" />
                 </div>
 
-                @* USD Cost with Calculate Button *@
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Cost (USD)</label>
                     <div class="input-group">
                         <InputNumber class="form-control" @bind-Value="request.CostUsd" />
-       @*                  <button class="btn btn-outline-secondary" type="button" @onclick="CalculateZar">
-                            Calculate ZAR
-                        </button> *@
+                     
                     </div>
                 </div>
 
     
 
-                @* Status Dropdown *@
+                
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Status</label>
                     <InputSelect class="form-select" @bind-Value="request.Status">
@@ -78,25 +74,14 @@
     private decimal zarAmount;
     private string errorMessage;
 
+    //Getting only active contracts to link to service request
     protected override async Task OnInitializedAsync()
     {
         activeContracts = await Http.GetFromJsonAsync<List<ContractDto>>("api/Contract/GetActiveContracts");
     }
 
-    // private async Task CalculateZar()
-    // {
-    //     if(request.CostUsd > 0)
-    //     {
-    //         var response = await Http.GetAsync($"api/ExchangeRate?currency=USD");
-    //         if (response.IsSuccessStatusCode)
-    //         {
-    //             var exchangeRate = await response.Content.ReadFromJsonAsync<decimal>();
-    //             var costZar = request.CostUsd * exchangeRate;
-    //             // Update the ZAR equivalent field (you may want to bind this to a property)
-    //         }
-    //     }
-    // }
-
+ 
+    //Submitting the created service request to the controller
     private async Task HandleValidSubmit()
     {
         errorMessage = "";

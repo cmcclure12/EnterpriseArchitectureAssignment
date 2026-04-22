@@ -26,7 +26,7 @@ namespace GLMS_ST10435598_POE.Services
             _hubContext = hubContext;
             _serviceRequestRepository = serviceRequestRepository;
         }
-
+        //Getting contracts by different parameters
         public async Task <List<Contract>> GetAllContractsAsync()
         {
             return await _contractRepository.GetAllContractsAsync();
@@ -46,13 +46,14 @@ namespace GLMS_ST10435598_POE.Services
             } 
             return contractById;
         }
-
+        //filtering contracts by date range and status
         public async Task<List<Contract>> GetContractsByFilterAsync(DateOnly? startDate, DateOnly? endDate, string? status) 
         {
             return await _contractRepository.GetContractsByFilterAsync(startDate, endDate, status);
 
         }
-
+        
+        //Getting active contracts
         public async Task<List<Contract>> GetActiveContractsAsync() 
         {
             return await _contractRepository.GetContractsByStatusAsync("Active");
@@ -95,7 +96,7 @@ namespace GLMS_ST10435598_POE.Services
             }
             catch (Exception ex)
             {
-                await _fileService.DeleteContractFile(uniqueFileName); // deleting if contract creation fails
+                await _fileService.DeleteContractFile(uniqueFileName); // deleting uploaded file if contract creation fails to make sure there arent duplicate files 
                 throw new InvalidOperationException("An error occurred while creating the contract.", ex);
                 
             }
@@ -141,7 +142,7 @@ namespace GLMS_ST10435598_POE.Services
                 throw new ArgumentException("Contract with the provided ID does not exist.");
             }
 
-            //_contractNotifier.RegisterObserver(_contractObserver);
+            
 
             await _contractRepository.UpdateStatusAsync(contractId, newStatus);
             if(newStatus == "Expired" || newStatus == "On Hold") 
@@ -156,10 +157,10 @@ namespace GLMS_ST10435598_POE.Services
                     }
                 }
             }
-            await _hubContext.Clients.All.SendAsync("ContractStatusUpdated", contractId, newStatus);
+            await _hubContext.Clients.All.SendAsync("ContractStatusUpdated", contractId, newStatus); // notifying clients in real time of contract status change
 
 
-            //await _contractNotifier.NotifyObserverAsync(contractId, newStatus);
+
         }
 
         public async Task DeleteContractAsync(int contractId) 

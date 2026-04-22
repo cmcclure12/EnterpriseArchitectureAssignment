@@ -15,12 +15,14 @@ namespace GLMS_ST10435598_POE.Services
             _contractRepository = contractRepository;
             _currencyConversionService = currencyConversionService;
         }
-
-
+        //===========================================================================================//
+        //For all these methods I call my repository methods as these are responsible for communicating with the database
+        //Getting all service requests and getting them by contract and service request id
         public async Task<List<ServiceRequest>> GetAllServiceRequestsAsync() 
         {
             return await _serviceRequestRepository.GetAllServiceRequestsAsync();
         }
+
 
         public async Task<ServiceRequest?> GetServiceRequestByIdAsync(int serviceRequestId) 
         {
@@ -46,7 +48,9 @@ namespace GLMS_ST10435598_POE.Services
             }
             return await _serviceRequestRepository.GetServiceRequestByContractIdAsync(contractId);
         }
+        //===========================================================================================//
 
+        //Inserting, updating and deleting service requests
         public async Task InsertServiceRequestAsync(int contractId, string description, decimal usdCost, string status) 
         {
             if (string.IsNullOrEmpty(description)) 
@@ -131,6 +135,6 @@ namespace GLMS_ST10435598_POE.Services
             await _serviceRequestRepository.DeleteServiceRequestAsync(serviceRequestId);
         }
 
-
+        //===========================================================================================//
     }
 }

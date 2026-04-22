@@ -17,7 +17,6 @@
     <div class="alert alert-danger">@responseMessage</div>
 }
 
-@* Filter *@
 <div class="mb-3 d-flex gap-2">
     <input type="date" class="form-control" @bind="startDate" />
     <input type="date" class="form-control" @bind="endDate" />
@@ -32,7 +31,7 @@
     <button class="btn btn-secondary" @onclick="ClearFilters">Clear</button>
 </div>
 
-@* Table *@
+
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -95,6 +94,7 @@
     {
         await GetContracts();
 
+        //reference for this is the razor tut done in class
         await notificationService.StartAsync();
         signalRHandler = async (contractId, newStatus) =>
         {
@@ -111,10 +111,13 @@
 
     private async Task GetContracts()
     {
+        // fetch all contracts without filters for initial load
         contracts = await Http.GetFromJsonAsync<List<ContractDto>>("api/Contract/GetContracts") ?? new();
         StateHasChanged();
     }
+    
 
+    // This method deletes a contract by its ID and refreshes the contract list upon successful deletion.
     private async Task DeleteContract(int id)
     {
         var response = await Http.DeleteAsync($"api/Contract/DeleteContract/{id}");
@@ -128,6 +131,7 @@
         }
     }
 
+    //Updates the status of a contract and then refreshes the contract to show the change 
     private async Task UpdateStatus(int id, string newStatus)
     {
         if (string.IsNullOrEmpty(newStatus))
@@ -144,10 +148,10 @@
        
     }
 
-
+    // This method constructs a query string based on the selected filters and fetches the filtered list of contracts from the controller
     private async Task SearchContracts()
     {
-        // reference this:
+        
         var query = new Dictionary<string, string?>
         {
             ["startDate"] = startDate?.ToString("yyyy-MM-dd"),
@@ -161,6 +165,7 @@
         contracts = await Http.GetFromJsonAsync<List<ContractDto>>(buildQuery) ?? new();
     }
 
+    //clears all filters to return all contracts
     private async Task ClearFilters()
     {
         startDate = null;
@@ -169,6 +174,7 @@
         await SearchContracts();
 
     }
+    // unsubscribe from the SignalR event
     public void Dispose()
     {
         if (signalRHandler != null)

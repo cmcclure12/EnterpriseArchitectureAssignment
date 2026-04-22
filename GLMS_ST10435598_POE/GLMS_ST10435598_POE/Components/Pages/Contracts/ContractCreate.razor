@@ -19,7 +19,7 @@
             <DataAnnotationsValidator />
 
             <div class="row g-3">
-                @* Client Dropdown *@
+                
                 <div class="col-md-12">
                     <label class="form-label fw-bold">Client</label>
                     <InputSelect class="form-select" @bind-Value="contract.ClientId">
@@ -31,7 +31,7 @@
                     </InputSelect>
                 </div>
 
-                @* Dates *@
+                
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Start Date</label>
                     <InputDate class="form-control" @bind-Value="contract.StartDate" />
@@ -41,7 +41,7 @@
                     <InputDate class="form-control" @bind-Value="contract.EndDate" />
                 </div>
 
-                @* Service Level Dropdown *@
+                
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Service Level</label>
                     <InputSelect class="form-select" @bind-Value="contract.ServiceLevel">
@@ -52,7 +52,7 @@
                     </InputSelect>
                 </div>
 
-                @* File Upload *@
+                
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Contract PDF</label>
                     <InputFile class="form-control" OnChange="OnInputFileChange" />
@@ -85,6 +85,7 @@
     private async Task HandleValidSubmit()
     {
         errorMessage = "";
+        // adding contract details to multipart form data to send to the controller with the uploaded file
         using var content = new MultipartFormDataContent();
         content.Add(new StringContent(contract.ClientId.ToString()), "ClientId");
         content.Add(new StringContent(contract.StartDate.ToString("yyyy-MM-dd")), "StartDate");

@@ -38,7 +38,7 @@ else
                     <td>@serviceRequest.CostUsd</td>
                     <td>@serviceRequest.Status</td>
                     <td>
-                        @* <button class="btn btn-sm btn-primary" @onclick='() => Navigation.NavigateTo($"/ServiceRequestEdit/{serviceRequest.Id}")'>Edit</button> *@
+      
                         <button class="btn btn-sm btn-danger" @onclick='() => DeleteServiceRequest(serviceRequest.Id)'>Delete</button>
                     </td>
                 </tr>

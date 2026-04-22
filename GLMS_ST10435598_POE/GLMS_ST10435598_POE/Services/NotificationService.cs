@@ -15,7 +15,7 @@ namespace GLMS_ST10435598_POE.Services
         {
             _navigation = navigation;
         }
-
+        //Reference for this is the RazorTut done in class
         public async Task StartAsync()
         {
             if (_hubConnection != null)

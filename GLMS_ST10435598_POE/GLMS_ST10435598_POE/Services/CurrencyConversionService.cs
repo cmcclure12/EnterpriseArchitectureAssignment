@@ -14,6 +14,7 @@ namespace GLMS_ST10435598_POE.Services
             _currencyApi = configuration["CurrencyApi:UsdToZarKey"];
         }
         // Reference: https://www.newtonsoft.com/json/help/html/SerializingJSONFragments.htm
+        // Getting the conversion rate from the api and returning it as a decimal
         public async Task<decimal> GetUsdtoZar()
         {
             try
@@ -23,6 +24,7 @@ namespace GLMS_ST10435598_POE.Services
                 {
                     throw new Exception($"API request failed with status code: {response.StatusCode}");
                 }
+                //reading the json reponse as a string and parsing it to a JObject
                 string apiAsString = await response.Content.ReadAsStringAsync();
                 JObject jsonResponse = JObject.Parse(apiAsString);
                 //IList<ApiJson> results = new List<ApiJson>();
@@ -40,19 +42,33 @@ namespace GLMS_ST10435598_POE.Services
             }
             
         }
-
-        public async Task<decimal> ConvertUsdToZar(decimal usdAmount) 
+        //Performing the calculation to convert USD to ZAR and rounding it to 2 decimal places
+        public decimal PerformCalculation(decimal usdAmount, decimal conversionRate) 
         {
-            if (usdAmount < 0) 
+            if (usdAmount < 0)
             {
                 throw new ArgumentException("Amount cannot be negative.");
             }
-            var conversionRate = await GetUsdtoZar();
             var zarAmount = usdAmount * conversionRate;
             zarAmount = Math.Round(zarAmount, 2);
             return zarAmount;
         }
 
+        public async Task<decimal> ConvertUsdToZar(decimal usdAmount) 
+        {
+            //if (usdAmount < 0) 
+            //{
+            //    throw new ArgumentException("Amount cannot be negative.");
+            //}
+            //var conversionRate = await GetUsdtoZar();
+            //var zarAmount = usdAmount * conversionRate;
+            //zarAmount = Math.Round(zarAmount, 2);
+            //return zarAmount;
+            var conversionRate = await GetUsdtoZar();
+            return PerformCalculation(usdAmount, conversionRate);
+        }
+
+        //Mapping the json response from the api to a class
         public class ApiJson 
         {
             [JsonProperty("result")]

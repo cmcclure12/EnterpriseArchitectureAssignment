@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="GLMS_ST10435598_POE/GLMS_ST10435598_POE.csproj" />
+  <Project Path="TechMove_Tests/TechMove_Tests.csproj" Id="3bf8a066-c3f2-4734-a420-77d25197d74c" />
 </Solution>

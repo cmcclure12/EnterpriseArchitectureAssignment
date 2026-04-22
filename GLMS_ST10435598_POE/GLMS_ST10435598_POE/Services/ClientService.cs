@@ -12,7 +12,7 @@ namespace GLMS_ST10435598_POE.Services
             _clientRepository = clientRepository;
             _contractRepository = contractRepository;
         }
-
+        // Getting clients by different parameters
         public async Task<List<Client>> GetAllClientsAsync()
         {
             return await _clientRepository.GetAllClientsAsync();
@@ -31,7 +31,7 @@ namespace GLMS_ST10435598_POE.Services
             }
             return client;
         }
-
+        // Inserting, updating and deleting clients
         public async Task<Client> InsertClientAsync(string firstName, string lastName, string phoneNumber, string email, string region)
         {
             if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) || string.IsNullOrEmpty(phoneNumber) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(region))
