@@ -9,7 +9,7 @@ namespace GLMS_ST10435598_POE.Services
         private HubConnection? _hubConnection;
 
         //public event Action<string>? OnMessageReceived;
-        public event Action<int, string>? OnMessageReceived;
+        public event Func<int, string, Task>? OnMessageReceived;
 
         public NotificationService(NavigationManager navigation)
         {

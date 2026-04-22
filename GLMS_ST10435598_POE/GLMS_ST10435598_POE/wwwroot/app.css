@@ -36,3 +36,143 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* Basic Sidebar Layout */
+/* Container for the whole app */
+.page {
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+}
+
+/* Sidebar styling */
+.sidebar {
+    width: 250px;
+    background-image: linear-gradient(180deg, #052767 0%, #3a0647 70%);
+    color: white;
+    flex-shrink: 0;
+}
+
+/* Main content area */
+main {
+    flex: 1;
+    padding: 2rem;
+    background-color: #f8f9fa;
+}
+
+/* Nav Menu Links */
+.nav-link {
+    color: rgba(255,255,255,0.8);
+    padding: 0.75rem 1.5rem;
+    display: block;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+    .nav-link:hover {
+        background-color: rgba(255,255,255,0.1);
+        color: white;
+    }
+
+    .nav-link.active {
+        background-color: rgba(255,255,255,0.2);
+        color: white;
+        font-weight: bold;
+    }
+
+.table {
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+    .table th {
+        background-color: #f1f3f5;
+        padding: 12px;
+        text-align: left;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .table td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+.btn-primary {
+    background-color: #0d6efd;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+}
+
+main {
+    padding: 2.5rem !important; /* Give the content room to breathe */
+    background-color: #fcfcfc;
+}
+
+h3 {
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 1.5rem;
+}
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: white !important;
+    padding: 1.5rem;
+    display: block;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nav-item {
+    margin-top: 0.5rem;
+}
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+.form-label {
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+    color: #495057;
+}
+/* Better spacing for labels */
+.form-label {
+    margin-bottom: 0.4rem;
+    font-size: 0.875rem;
+    color: #495057;
+}
+
+/* Modern input styling */
+.form-control {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+    .form-control:focus {
+        background-color: #fff;
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    }
+
+/* Heading style */
+h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 1.5rem;
+}

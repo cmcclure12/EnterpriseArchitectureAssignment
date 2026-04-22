@@ -2,6 +2,7 @@
 {
     public class ContractDto
     {
+        public int Id { get; set; }
         public int ClientId { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }

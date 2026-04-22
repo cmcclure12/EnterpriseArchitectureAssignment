@@ -1,6 +1,11 @@
 using GLMS_ST10435598_POE.Components;
 using GLMS_ST10435598_POE.Data;
+using GLMS_ST10435598_POE.Factories;
+using GLMS_ST10435598_POE.Hubs;
+using GLMS_ST10435598_POE.Observers;
+using GLMS_ST10435598_POE.Repositories;
 using GLMS_ST10435598_POE.Services;
+using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,10 +20,40 @@ var connectionString =
 builder.Configuration.GetConnectionString("DefaultConnection")?
 .Replace("[DataPath]", dataDirectory);
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 options.UseSqlServer(connectionString));
 
+builder.Services.AddSignalR();
+
 builder.Services.AddHttpClient<CurrencyConversionService>();
+
+builder.Services.AddScoped<IClientRepository, ClientRepository>();
+builder.Services.AddScoped<IContractRepository, ContractRepository>();
+builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+
+builder.Services.AddScoped<IContractFactory,  ContractFactory>();
+
+
+//builder.Services.AddScoped<IContractNotifier, ContractStatusNotifier>();
+//builder.Services.AddScoped<IContractObserver, ServiceRequestValidator>();
+
+builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<CurrencyConversionService>();
+builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IContractService, ContractService>();
+builder.Services.AddScoped<IServiceRequestService, ServiceRequestService>();
+builder.Services.AddScoped<NotificationService>();
+
+builder.Services.AddControllers();
+
+builder.Services.AddScoped(sp =>
+{
+    var nav = sp.GetRequiredService<NavigationManager>();
+    return new HttpClient
+    {
+        BaseAddress = new Uri(nav.BaseUri)
+    };
+});
 
 var app = builder.Build();
 
@@ -37,5 +72,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+app.MapHub<NotificationHub>("/notificationHub");
+app.MapControllers();
 
 app.Run();

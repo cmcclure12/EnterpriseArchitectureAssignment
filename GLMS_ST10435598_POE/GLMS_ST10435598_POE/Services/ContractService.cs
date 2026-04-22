@@ -1,8 +1,10 @@
 ﻿using GLMS_ST10435598_POE.Factories;
+using GLMS_ST10435598_POE.Hubs;
 using GLMS_ST10435598_POE.Models;
 using GLMS_ST10435598_POE.Observers;
 using GLMS_ST10435598_POE.Repositories;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.SignalR;
 
 namespace GLMS_ST10435598_POE.Services
 {
@@ -12,17 +14,17 @@ namespace GLMS_ST10435598_POE.Services
         private readonly IClientRepository _clientRepository;
         private readonly IContractFactory _contractFactory;
         private readonly IFileService _fileService;
-        private readonly IContractNotifier _contractNotifier;
-        private readonly IContractObserver _contractObserver;
+        private readonly IHubContext<NotificationHub> _hubContext;
+        private readonly IServiceRequestRepository _serviceRequestRepository;
 
-        public ContractService(IContractRepository contractRepository, IClientRepository clientRepository, IContractFactory contractFactory, IFileService fileService, IContractNotifier contractNotifier, IContractObserver contractObserver)
+        public ContractService(IContractRepository contractRepository, IClientRepository clientRepository, IContractFactory contractFactory, IFileService fileService, IHubContext<NotificationHub> hubContext, IServiceRequestRepository serviceRequestRepository)
         {
             _contractRepository = contractRepository;
             _clientRepository = clientRepository;
             _contractFactory = contractFactory;
             _fileService = fileService;
-            _contractNotifier = contractNotifier;
-            _contractObserver = contractObserver;
+            _hubContext = hubContext;
+            _serviceRequestRepository = serviceRequestRepository;
         }
 
         public async Task <List<Contract>> GetAllContractsAsync()
@@ -139,11 +141,25 @@ namespace GLMS_ST10435598_POE.Services
                 throw new ArgumentException("Contract with the provided ID does not exist.");
             }
 
-            _contractNotifier.RegisterObserver(_contractObserver);
+            //_contractNotifier.RegisterObserver(_contractObserver);
 
             await _contractRepository.UpdateStatusAsync(contractId, newStatus);
+            if(newStatus == "Expired" || newStatus == "On Hold") 
+            {
+                var serviceRequests = await _serviceRequestRepository.GetServiceRequestByContractIdAsync(contractId);
+                if (serviceRequests != null && serviceRequests.Count > 0) 
+                {
+                    for (int i = 0; i < serviceRequests.Count; i++) 
+                    {
+                        serviceRequests[i].Status = "Blocked";
+                        await _serviceRequestRepository.UpdateServiceRequestAsync(serviceRequests[i]);
+                    }
+                }
+            }
+            await _hubContext.Clients.All.SendAsync("ReceivedNotification", $"Contract {contractId} status updated to {newStatus}");
 
-            await _contractNotifier.NotifyObserverAsync(contractId, newStatus);
+
+            //await _contractNotifier.NotifyObserverAsync(contractId, newStatus);
         }
 
         public async Task DeleteContractAsync(int contractId) 

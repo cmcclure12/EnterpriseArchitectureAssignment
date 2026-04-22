@@ -1,0 +1,106 @@
+﻿@page "/ServiceRequestCreate"
+@using GLMS_ST10435598_POE.DTO_s
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+
+<h3>ServiceRequestCreate</h3>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Request Details</h5>
+    </div>
+    <div class="card-body p-4">
+        <EditForm Model="@request" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="row g-3">
+                @* Contract Dropdown *@
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">Active Contract</label>
+                    <InputSelect class="form-select" @bind-Value="request.ContractId">
+                        <option value="0">-- Select Active Contract --</option>
+                        @foreach (var contract in activeContracts)
+                        {
+                            <option value="@contract.Id">Contract #@contract.Id - @contract.ClientId</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                @* Description *@
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">Description</label>
+                    <InputTextArea class="form-control" @bind-Value="request.Description" rows="3" />
+                </div>
+
+                @* USD Cost with Calculate Button *@
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Cost (USD)</label>
+                    <div class="input-group">
+                        <InputNumber class="form-control" @bind-Value="request.CostUsd" />
+       @*                  <button class="btn btn-outline-secondary" type="button" @onclick="CalculateZar">
+                            Calculate ZAR
+                        </button> *@
+                    </div>
+                </div>
+
+                @* ZAR Equivalent (Read Only) *@
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">ZAR Equivalent</label>
+                    <input type="text" class="form-control bg-light" value="@zarAmount" readonly />
+                </div>
+
+                @* Status Dropdown *@
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Status</label>
+                    <InputSelect class="form-select" @bind-Value="request.Status">
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="In Progress">In Progress</option>
+                    </InputSelect>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Create Request</button>
+                <button type="button" class="btn btn-secondary" @onclick='() => Navigation.NavigateTo("/ServiceHome")'>Cancel</button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+
+@code {
+    private ServiceRequestDto request = new();
+    private List<ContractDto> activeContracts = new();
+    private decimal zarAmount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        activeContracts = await Http.GetFromJsonAsync<List<ContractDto>>("api/Contract/GetActiveContracts");
+    }
+
+    // private async Task CalculateZar()
+    // {
+    //     if(request.CostUsd > 0)
+    //     {
+    //         var response = await Http.GetAsync($"api/ExchangeRate?currency=USD");
+    //         if (response.IsSuccessStatusCode)
+    //         {
+    //             var exchangeRate = await response.Content.ReadFromJsonAsync<decimal>();
+    //             var costZar = request.CostUsd * exchangeRate;
+    //             // Update the ZAR equivalent field (you may want to bind this to a property)
+    //         }
+    //     }
+    // }
+
+    private async Task HandleValidSubmit()
+    {
+        var submit = await Http.PostAsJsonAsync("api/ServiceRequest", request);
+        if (submit.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/ServiceRequestHome");
+        }
+    }
+}

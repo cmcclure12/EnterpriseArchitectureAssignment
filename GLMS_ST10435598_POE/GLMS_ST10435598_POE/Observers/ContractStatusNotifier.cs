@@ -9,10 +9,10 @@ namespace GLMS_ST10435598_POE.Observers
         private readonly IHubContext<NotificationHub> _hubContext;
         private List<IContractObserver> _observers = new List<IContractObserver>();
 
-        public ContractStatusNotifier(IHubContext<NotificationHub> hubContext, List<IContractObserver> observers)
+        public ContractStatusNotifier(IHubContext<NotificationHub> hubContext, IEnumerable<IContractObserver> observers)
         {
             _hubContext = hubContext;
-            _observers = observers;
+            _observers = observers.ToList();
         }
 
         public void RegisterObserver(IContractObserver observer)
