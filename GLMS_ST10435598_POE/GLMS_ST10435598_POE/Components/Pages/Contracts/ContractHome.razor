@@ -75,6 +75,7 @@
     </tbody>
 </table>
 
+
 @if (!string.IsNullOrEmpty(SignalRmessage))
 {
     <div class="alert alert-info mt-2">@SignalRmessage</div>
@@ -88,25 +89,55 @@
     private string SignalRmessage = string.Empty;
     private string responseMessage = string.Empty;
 
-    private Func<int, string, Task> signalRHandler;
+    //private Func<int, string, Task> signalRHandler;
 
     protected override async Task OnInitializedAsync()
     {
         await GetContracts();
 
         //reference for this is the razor tut done in class
-        await notificationService.StartAsync();
-        signalRHandler = async (contractId, newStatus) =>
-        {
-            await InvokeAsync(async () =>
-            {
-                SignalRmessage = $"Contract {contractId} status changed to {newStatus}";
-                await GetContracts();
-                StateHasChanged();
-            });
-        };
+        // await notificationService.StartAsync();
+        // signalRHandler = async (contractId, newStatus) =>
+        // {
+        //     await InvokeAsync(async () =>
+        //     {
+        //         SignalRmessage = $"Contract {contractId} status changed to {newStatus}";
+        //         await GetContracts();
+        //         StateHasChanged();
+        //     });
+        // };
 
-        notificationService.OnMessageReceived += signalRHandler;
+        // notificationService.OnMessageReceived += signalRHandler;
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRefresh)
+    {
+        if (firstRefresh)
+        {
+            notificationService.OnMessageReceived += HandleNotificationReceived;
+            await notificationService.StartAsync();
+        }
+    }
+
+    private async Task HandleNotificationReceived(int contractId, string newStatus)
+    {
+        await InvokeAsync(async () =>
+        {
+            // showing the signal r message
+            SignalRmessage = $"Contract {contractId} status changed to {newStatus}";
+            StateHasChanged(); 
+
+            // Pause for 10 seconds so the user actually has time to read it
+            await Task.Delay(10000);
+
+            // refreshing to show updated data
+            await GetContracts();
+
+            // clearing the message
+            SignalRmessage = string.Empty;
+            StateHasChanged(); 
+        });
     }
 
     private async Task GetContracts()
@@ -177,7 +208,8 @@
     // unsubscribe from the SignalR event
     public void Dispose()
     {
-        if (signalRHandler != null)
-            notificationService.OnMessageReceived -= signalRHandler;
+        // if (signalRHandler != null)
+        //     notificationService.OnMessageReceived -= signalRHandler;
+        notificationService.OnMessageReceived -= HandleNotificationReceived;
     }
 }

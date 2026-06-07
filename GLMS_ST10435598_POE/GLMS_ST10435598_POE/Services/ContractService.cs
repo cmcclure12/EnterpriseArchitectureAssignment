@@ -14,17 +14,19 @@ namespace GLMS_ST10435598_POE.Services
         private readonly IClientRepository _clientRepository;
         private readonly IContractFactory _contractFactory;
         private readonly IFileService _fileService;
-        private readonly IHubContext<NotificationHub> _hubContext;
-        private readonly IServiceRequestRepository _serviceRequestRepository;
+        //private readonly IHubContext<NotificationHub> _hubContext;
+        //private readonly IServiceRequestRepository _serviceRequestRepository;
+        private readonly IContractNotifier _contractNotifier;
 
-        public ContractService(IContractRepository contractRepository, IClientRepository clientRepository, IContractFactory contractFactory, IFileService fileService, IHubContext<NotificationHub> hubContext, IServiceRequestRepository serviceRequestRepository)
+        public ContractService(IContractRepository contractRepository, IClientRepository clientRepository, IContractFactory contractFactory, IFileService fileService, IContractNotifier contractNotifier)
         {
             _contractRepository = contractRepository;
             _clientRepository = clientRepository;
             _contractFactory = contractFactory;
             _fileService = fileService;
-            _hubContext = hubContext;
-            _serviceRequestRepository = serviceRequestRepository;
+            _contractNotifier = contractNotifier;
+            //_hubContext = hubContext;
+            //_serviceRequestRepository = serviceRequestRepository;
         }
         //Getting contracts by different parameters
         public async Task <List<Contract>> GetAllContractsAsync()
@@ -145,19 +147,7 @@ namespace GLMS_ST10435598_POE.Services
             
 
             await _contractRepository.UpdateStatusAsync(contractId, newStatus);
-            if(newStatus == "Expired" || newStatus == "On Hold") 
-            {
-                var serviceRequests = await _serviceRequestRepository.GetServiceRequestByContractIdAsync(contractId);
-                if (serviceRequests != null && serviceRequests.Count > 0) 
-                {
-                    for (int i = 0; i < serviceRequests.Count; i++) 
-                    {
-                        serviceRequests[i].Status = "Blocked";
-                        await _serviceRequestRepository.UpdateServiceRequestAsync(serviceRequests[i]);
-                    }
-                }
-            }
-            await _hubContext.Clients.All.SendAsync("ContractStatusUpdated", contractId, newStatus); // notifying clients in real time of contract status change
+            await _contractNotifier.NotifyObserverAsync(contractId, newStatus);
 
 
 

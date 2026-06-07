@@ -1,13 +1,13 @@
 ﻿using GLMS_ST10435598_POE.Hubs;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Identity.Client;
+//using Microsoft.Identity.Client;
 
 namespace GLMS_ST10435598_POE.Observers
 {
     public class ContractStatusNotifier: IContractNotifier
     {
         private readonly IHubContext<NotificationHub> _hubContext;
-        private List<IContractObserver> _observers = new List<IContractObserver>();
+        private readonly List<IContractObserver> _observers = new List<IContractObserver>();
 
         public ContractStatusNotifier(IHubContext<NotificationHub> hubContext, IEnumerable<IContractObserver> observers)
         {
@@ -26,7 +26,8 @@ namespace GLMS_ST10435598_POE.Observers
             {
                 await observer.UpdateInContractStatusAsync(contractId, newStatus);
             }
-            await _hubContext.Clients.All.SendAsync("ReceivedNotification", $"Contract {contractId} status updated to {newStatus}");
+            //await _hubContext.Clients.All.SendAsync("ContractStatusUpdated", $"Contract {contractId} status updated to {newStatus}");
+            await _hubContext.Clients.All.SendAsync("ContractStatusUpdated", contractId, newStatus);
         }
     }
 }

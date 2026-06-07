@@ -34,11 +34,11 @@ builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>(
 builder.Services.AddScoped<IContractFactory,  ContractFactory>();
 
 
-//builder.Services.AddScoped<IContractNotifier, ContractStatusNotifier>();
-//builder.Services.AddScoped<IContractObserver, ServiceRequestValidator>();
+builder.Services.AddScoped<IContractNotifier, ContractStatusNotifier>();
+builder.Services.AddScoped<IContractObserver, ServiceRequestValidator>();
 
 builder.Services.AddScoped<IFileService, FileService>();
-builder.Services.AddScoped<CurrencyConversionService>();
+//builder.Services.AddScoped<CurrencyConversionService>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IContractService, ContractService>();
 builder.Services.AddScoped<IServiceRequestService, ServiceRequestService>();
