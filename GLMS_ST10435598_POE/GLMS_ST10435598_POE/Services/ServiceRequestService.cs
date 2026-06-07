@@ -62,7 +62,7 @@ namespace GLMS_ST10435598_POE.Services
                 throw new ArgumentException("Please ensure cost is above 0");
             }
 
-            var relatedContract = _contractRepository.GetContractByIdAsync(contractId);
+            var relatedContract = await _contractRepository.GetContractByIdAsync(contractId);
             if (relatedContract == null) 
             {
                 throw new InvalidOperationException($"{contractId} was not found");
