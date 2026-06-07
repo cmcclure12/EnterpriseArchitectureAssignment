@@ -6,6 +6,7 @@ using GLMS_ST10435598_POE.DTO_s;
 
 namespace GLMS_ST10435598_POE.Controllers
 {
+    
     [Route("api/[controller]")]
     [ApiController]
     public class ClientController : ControllerBase

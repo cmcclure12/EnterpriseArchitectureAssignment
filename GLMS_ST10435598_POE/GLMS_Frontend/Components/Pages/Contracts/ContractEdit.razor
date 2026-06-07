@@ -1,0 +1,91 @@
+﻿@page "/ContractEdit/{id:int}"
+
+@using GLMS_Frontend.DTO_s
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+
+
+<h1>Edit a Contracts Details</h1>
+@if (contract == null)
+{
+    <p><em>Loading...</em></p>
+}
+else{
+
+            <EditForm Model="@contract" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+                
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Client</label>
+                        <InputSelect class="form-select" @bind-Value="contract.ClientId">
+                            @foreach (var c in clients)
+                            {
+                                <option value="@c.Id">@c.FirstName @c.LastName</option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Start Date</label>
+                        <InputDate class="form-control" @bind-Value="contract.StartDate" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">End Date</label>
+                        <InputDate class="form-control" @bind-Value="contract.EndDate" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Service Level</label>
+                        <InputSelect class="form-select" @bind-Value="contract.ServiceLevel">
+                            <option value="Standard">Standard</option>
+                            <option value="Premium">Premium</option>
+                            <option value="Express">Express</option>
+                        </InputSelect>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" @onclick='() => Navigation.NavigateTo("/ContractHome")'>Cancel</button>
+                </div>
+            </EditForm>
+        }
+        }
+
+@code {
+    [Parameter] public int id { get; set; }
+    private ContractDto contract;
+    private List<ClientDto> clients = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            contract = await Http.GetFromJsonAsync<ContractDto>($"api/Contract/{id}");
+            clients = await Http.GetFromJsonAsync<List<ClientDto>>("api/Client/GetAllClients") ?? new List<ClientDto>();
+        }
+        catch (Exception ex)
+        {
+            Navigation.NavigateTo("/ContractHome"); 
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        
+            var submit = await Http.PutAsJsonAsync($"api/Contract/{id}", contract);
+            if (submit.IsSuccessStatusCode)
+            {
+                Navigation.NavigateTo("/ContractHome");
+            }
+    }
+
+    
+
+}
+

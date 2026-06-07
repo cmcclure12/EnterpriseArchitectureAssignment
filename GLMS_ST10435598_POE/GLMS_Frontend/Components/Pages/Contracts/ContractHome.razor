@@ -1,0 +1,215 @@
+﻿@page "/ContractHome"
+@using GLMS_Frontend.DTO_s
+@using GLMS_Frontend.Services
+@using Microsoft.AspNetCore.WebUtilities
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject NotificationService notificationService
+@rendermode InteractiveServer
+@implements IDisposable
+
+<h1>Contracts</h1>
+
+<button class="btn btn-success mb-3" @onclick='() => Navigation.NavigateTo("/ContractCreate")'>+ Add New Contract</button>
+
+@if (!string.IsNullOrEmpty(responseMessage))
+{
+    <div class="alert alert-danger">@responseMessage</div>
+}
+
+<div class="mb-3 d-flex gap-2">
+    <input type="date" class="form-control" @bind="startDate" />
+    <input type="date" class="form-control" @bind="endDate" />
+    <select class="form-select" @bind="selectedStatus">
+        <option value="">All</option>
+        <option value="Draft">Draft</option>
+        <option value="Active">Active</option>
+        <option value="Expired">Expired</option>
+        <option value="On Hold">On Hold</option>
+    </select>
+    <button class="btn btn-primary" @onclick="SearchContracts">Search</button>
+    <button class="btn btn-secondary" @onclick="ClearFilters">Clear</button>
+</div>
+
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Client ID</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Service Level</th>
+            <th>Update Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in contracts)
+        {
+            <tr>
+                <td>@item.ClientId</td>
+                <td>@item.StartDate.ToShortDateString()</td>
+                <td>@item.EndDate.ToShortDateString()</td>
+                <td>@item.Status</td>
+                <td>@item.ServiceLevel</td>
+                <td>
+                    <select class="form-select form-select-sm" @onchange="(e) => UpdateStatus(item.Id, e.Value!.ToString()!)">
+                        <option value="">Change...</option>
+                        <option value="Draft">Draft</option>
+                        <option value="Active">Active</option>
+                        <option value="Expired">Expired</option>
+                        <option value="On Hold">On Hold</option>
+                    </select>
+                </td>
+                <td>
+                    <a href="api/file/DownloadFile/@item.Id" class="btn btn-sm btn-outline-info" download>
+                        <i class="bi bi-download"></i> Download Contract for Client ID: @item.ClientId
+                    </a>
+                    @* <button class="btn btn-sm btn-primary" @onclick='() => Navigation.NavigateTo($"/ContractDetail/{item.Id}")'>View</button> *@
+                    <button class="btn btn-sm btn-warning" @onclick='() => Navigation.NavigateTo($"/ContractEdit/{item.Id}")'>Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteContract(item.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+@if (!string.IsNullOrEmpty(SignalRmessage))
+{
+    <div class="alert alert-info mt-2">@SignalRmessage</div>
+}
+
+@code {
+    private DateOnly? startDate;
+    private DateOnly? endDate;
+    private string? selectedStatus = "";
+    private List<ContractDto> contracts = new();
+    private string SignalRmessage = string.Empty;
+    private string responseMessage = string.Empty;
+
+    //private Func<int, string, Task> signalRHandler;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetContracts();
+
+        //reference for this is the razor tut done in class
+        // await notificationService.StartAsync();
+        // signalRHandler = async (contractId, newStatus) =>
+        // {
+        //     await InvokeAsync(async () =>
+        //     {
+        //         SignalRmessage = $"Contract {contractId} status changed to {newStatus}";
+        //         await GetContracts();
+        //         StateHasChanged();
+        //     });
+        // };
+
+        // notificationService.OnMessageReceived += signalRHandler;
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRefresh)
+    {
+        if (firstRefresh)
+        {
+            notificationService.OnMessageReceived += HandleNotificationReceived;
+            await notificationService.StartAsync();
+        }
+    }
+
+    private async Task HandleNotificationReceived(int contractId, string newStatus)
+    {
+        await InvokeAsync(async () =>
+        {
+            // showing the signal r message
+            SignalRmessage = $"Contract {contractId} status changed to {newStatus}";
+            StateHasChanged(); 
+
+            // Pause for 10 seconds so the user actually has time to read it
+            await Task.Delay(10000);
+
+            // refreshing to show updated data
+            await GetContracts();
+
+            // clearing the message
+            SignalRmessage = string.Empty;
+            StateHasChanged(); 
+        });
+    }
+
+    private async Task GetContracts()
+    {
+        // fetch all contracts without filters for initial load
+        contracts = await Http.GetFromJsonAsync<List<ContractDto>>("api/Contract/GetContracts") ?? new();
+        StateHasChanged();
+    }
+    
+
+    // This method deletes a contract by its ID and refreshes the contract list upon successful deletion.
+    private async Task DeleteContract(int id)
+    {
+        var response = await Http.DeleteAsync($"api/Contract/DeleteContract/{id}");
+        if (response.IsSuccessStatusCode)
+        {
+            await GetContracts();
+        }
+        else
+        {
+            responseMessage = "Error deleting contract.";
+        }
+    }
+
+    //Updates the status of a contract and then refreshes the contract to show the change 
+    private async Task UpdateStatus(int id, string newStatus)
+    {
+        if (string.IsNullOrEmpty(newStatus))
+        {
+            return;    
+
+        }
+        var statusUpdate = new ContractDto{ Status = newStatus };  
+        var response = await Http.PatchAsJsonAsync($"api/Contract/{id}/status", statusUpdate);
+        if (response.IsSuccessStatusCode)
+        {
+            await GetContracts();
+        }
+       
+    }
+
+    // This method constructs a query string based on the selected filters and fetches the filtered list of contracts from the controller
+    private async Task SearchContracts()
+    {
+        
+        var query = new Dictionary<string, string?>
+        {
+            ["startDate"] = startDate?.ToString("yyyy-MM-dd"),
+            ["endDate"] = endDate?.ToString("yyyy-MM-dd"),
+            ["status"] = selectedStatus
+
+        };
+
+        var buildQuery = QueryHelpers.AddQueryString("api/Contract/GetContracts", query);
+
+        contracts = await Http.GetFromJsonAsync<List<ContractDto>>(buildQuery) ?? new();
+    }
+
+    //clears all filters to return all contracts
+    private async Task ClearFilters()
+    {
+        startDate = null;
+        endDate = null;
+        selectedStatus = "";
+        await SearchContracts();
+
+    }
+    // unsubscribe from the SignalR event
+    public void Dispose()
+    {
+        // if (signalRHandler != null)
+        //     notificationService.OnMessageReceived -= signalRHandler;
+        notificationService.OnMessageReceived -= HandleNotificationReceived;
+    }
+}

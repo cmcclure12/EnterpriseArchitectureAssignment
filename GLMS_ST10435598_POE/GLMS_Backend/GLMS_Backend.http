@@ -1,0 +1,6 @@
+@GLMS_Backend_HostAddress = http://localhost:5021
+
+GET {{GLMS_Backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

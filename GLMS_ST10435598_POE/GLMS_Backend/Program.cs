@@ -1,0 +1,80 @@
+using GLMS_Backend.Data;
+using GLMS_Backend.Factories;
+using GLMS_Backend.Observers;
+using GLMS_Backend.Repositories;
+using GLMS_Backend.Services;
+using GLMS_Backend.Hubs;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+var dataDirectory = Path.Combine(builder.Environment.ContentRootPath, "Data");
+
+var connectionString =
+builder.Configuration.GetConnectionString("DefaultConnection")?
+.Replace("[DataPath]", dataDirectory);
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+options.UseSqlServer(connectionString));
+builder.Services.AddControllers();
+builder.Services.AddSignalR();
+
+builder.Services.AddHttpClient<CurrencyConversionService>();
+
+builder.Services.AddScoped<IClientRepository, ClientRepository>();
+builder.Services.AddScoped<IContractRepository, ContractRepository>();
+builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+
+builder.Services.AddScoped<IContractFactory, ContractFactory>();
+
+
+builder.Services.AddScoped<IContractNotifier, ContractStatusNotifier>();
+builder.Services.AddScoped<IContractObserver, ServiceRequestValidator>();
+
+builder.Services.AddScoped<IFileService, FileService>();
+//builder.Services.AddScoped<CurrencyConversionService>();
+builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IContractService, ContractService>();
+builder.Services.AddScoped<IServiceRequestService, ServiceRequestService>();
+
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:5000",
+                "http://frontend:8081")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials(); 
+    });
+});
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+   // app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseCors("AllowFrontend");
+app.MapHub<NotificationHub>("/notificationHub");
+
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

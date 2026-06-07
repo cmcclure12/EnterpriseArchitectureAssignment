@@ -1,0 +1,60 @@
+﻿@page "/ClientCreate"
+@using GLMS_Frontend.DTO_s
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<h1>Create a New Client</h1>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Client Information</h5>
+    </div>
+    <div class="card-body p-4">
+<EditForm Model="@client" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="firstName" class="form-label">First Name</label>
+            <InputText id="firstName" class="form-control" @bind-Value="client.FirstName" />
+        </div>
+        <div class="col-md-6">
+            <label for="lastName" class="form-label">Last Name</label>
+            <InputText id="lastName" class="form-control" @bind-Value="client.LastName" />
+        </div>
+        <div class="col-md-6">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" type="email" class="form-control" @bind-Value="client.Email" />
+        </div>
+        <div class="col-md-6">
+            <label for="phoneNumber" class="form-label">Phone Number</label>
+            <InputText id="phoneNumber" type="tel" class="form-control" @bind-Value="client.PhoneNumber" />
+        </div>
+        <div class="col-md-6">
+            <label for="region" class="form-label">Region</label>
+            <InputText id="region" class="form-control" @bind-Value="client.Region" />
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Client</button>
+    <button type="button" class="btn btn-secondary" @onclick='() => Navigation.NavigateTo("/ClientHome")'>Cancel</button>
+</EditForm>
+    </div>
+</div>
+
+
+@code {
+    private ClientDto client = new ClientDto();
+
+    private async Task HandleValidSubmit()
+    {
+        var submit = await Http.PostAsJsonAsync("api/Client", client);
+        if (submit.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/ClientHome");
+        }
+        
+
+
+    }
+}
