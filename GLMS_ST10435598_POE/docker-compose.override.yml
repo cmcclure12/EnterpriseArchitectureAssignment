@@ -1,5 +1,5 @@
 services:
-  glms_backend:
+  glms-backend-api:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080

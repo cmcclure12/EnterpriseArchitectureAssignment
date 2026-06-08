@@ -20,7 +20,7 @@ services:
       - sql-server-db
     environment:
       - ConnectionStrings__DefaultConnection=Server=sql-server-db;Database=GLMS;User Id=sa;Password=GLMS_Strong_Pass123!;TrustServerCertificate=True;
-      - Jwt__Key=YourSuperSecretKeyThatIsLongEnough32Chars
+      - Jwt__Key=A!S18FN68Cs7TXbnYTL0o^GeI5TXv-nk
       - Jwt__Issuer=GLMS_API
       - Jwt__Audience=GLMS_Client
       - ASPNETCORE_URLS=http://+:8080
