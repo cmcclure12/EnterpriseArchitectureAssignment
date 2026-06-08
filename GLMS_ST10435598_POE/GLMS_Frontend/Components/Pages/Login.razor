@@ -1,0 +1,57 @@
+﻿@page "/login"
+@inject HttpClient Http
+@using GLMS_Frontend.Authentication
+@inject NavigationManager Navigation
+@inject TokenAuthentication TokenService
+@rendermode InteractiveServer
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">GLMS Login</h5>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input class="form-control" @bind="username" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" @bind="password" />
+                    </div>
+                    <button class="btn btn-primary w-100" @onclick="HandleLogin">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string errorMessage = string.Empty;
+
+    private async Task HandleLogin()
+    {
+        var response = await Http.PostAsJsonAsync("api/Authentication/login", new { Username = username, Password = password });
+
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+
+       
+            TokenService.SetToken(result["token"]);
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = "Username or password is incorrect";
+        }
+    }
+}

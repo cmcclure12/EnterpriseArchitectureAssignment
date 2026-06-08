@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.SignalR.Client;
 
-namespace GLMS_Frontend.Services
+namespace GLMS_Frontend.Notification
 {
     public class NotificationService
     {

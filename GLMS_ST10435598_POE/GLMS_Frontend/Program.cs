@@ -1,5 +1,6 @@
 using GLMS_Frontend.Components;
-using GLMS_Frontend.Services;
+using GLMS_Frontend.Notification;
+using GLMS_Frontend.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,15 +10,26 @@ builder.Services.AddRazorComponents()
 
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5001";
 
-builder.Services.AddScoped(sp => new HttpClient
-{
-    BaseAddress = new Uri(apiBaseUrl)
-});
+//builder.Services.AddScoped(sp => new HttpClient
+//{
+//    BaseAddress = new Uri(apiBaseUrl)
+//});
 builder.Services.AddServerSideBlazor()
     .AddHubOptions(options =>
     {
         options.MaximumReceiveMessageSize = 32 * 1024 * 1024; // 32 MB limit
     });
+builder.Services.AddScoped<TokenAuthentication>();
+builder.Services.AddScoped<TokenHandler>();
+
+builder.Services.AddHttpClient("GLMS_Backend", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<TokenHandler>();
+
+builder.Services.AddScoped(sp =>
+    sp.GetRequiredService<IHttpClientFactory>()
+        .CreateClient("GLMS_Backend"));
 
 builder.Services.AddScoped<NotificationService>(sp =>
     new NotificationService(apiBaseUrl));

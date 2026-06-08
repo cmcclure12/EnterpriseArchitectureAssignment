@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@using GLMS_Frontend.Authentication
+@inject TokenAuthentication TokenService
+@inject NavigationManager Navigation
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -19,3 +23,23 @@
 </body>
 
 </html>
+<script>
+    window.downloadFile = function(fileName, base64) {
+    const link = document.createElement('a');
+    link.href = 'data:application/pdf;base64,' + base64;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    }
+</script>
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!TokenService.IsAuthenticated && !Navigation.Uri.Contains("/login"))
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+}

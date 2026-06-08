@@ -1,5 +1,6 @@
 ﻿using GLMS_Backend.DTO_s;
 using GLMS_Backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace GLMS_Backend.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ServiceRequestController : ControllerBase
     {
         private readonly IServiceRequestService _serviceRequestService;

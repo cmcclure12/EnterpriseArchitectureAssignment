@@ -1,14 +1,16 @@
-﻿using GLMS_Backend.Models;
+﻿using GLMS_Backend.DTO_s;
+using GLMS_Backend.Models;
 using GLMS_Backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using GLMS_Backend.DTO_s;
 
 namespace GLMS_Backend.Controllers
 {
     
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ClientController : ControllerBase
     {
         private readonly IClientService _clientService;

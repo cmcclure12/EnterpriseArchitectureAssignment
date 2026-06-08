@@ -1,5 +1,5 @@
-﻿using GLMS_ST10435598_POE.Factories;
-using GLMS_ST10435598_POE.Services;
+﻿using GLMS_Backend.Factories;
+using GLMS_Backend.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.Extensions.Configuration;

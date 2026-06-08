@@ -1,10 +1,11 @@
 ﻿@page "/ContractHome"
 @using GLMS_Frontend.DTO_s
-@using GLMS_Frontend.Services
+@using GLMS_Frontend.Notification
 @using Microsoft.AspNetCore.WebUtilities
 @inject HttpClient Http
 @inject NavigationManager Navigation
 @inject NotificationService notificationService
+@inject IJSRuntime JS
 @inject IConfiguration Configuration
 @rendermode InteractiveServer
 @implements IDisposable
@@ -64,10 +65,14 @@
                     </select>
                 </td>
                 <td>
-                    <a href="@($"{Configuration["ApiBaseUrl"]}/api/file/DownloadFile/{item.Id}")"
+                    @* <a href="@($"{Configuration["ApiBaseUrl"]}/api/file/DownloadFile/{item.Id}")"
                        class="btn btn-sm btn-outline-info" download>
                         <i class="bi bi-download"></i> Download Contract
-                    </a>
+                    </a> *@
+                    <button class="btn btn-sm btn-outline-info"
+                            @onclick="() => DownloadContract(item.Id, item.ClientId)">
+                        <i class="bi bi-download"></i> Download Contract
+                    </button>
                     @* <button class="btn btn-sm btn-primary" @onclick='() => Navigation.NavigateTo($"/ContractDetail/{item.Id}")'>View</button> *@
                     <button class="btn btn-sm btn-warning" @onclick='() => Navigation.NavigateTo($"/ContractEdit/{item.Id}")'>Edit</button>
                     <button class="btn btn-sm btn-danger" @onclick="() => DeleteContract(item.Id)">Delete</button>
@@ -119,6 +124,31 @@
         {
             notificationService.OnMessageReceived += HandleNotificationReceived;
             await notificationService.StartAsync();
+        }
+    }
+
+    private async Task DownloadContract(int contractId, int clientId)
+    {
+        try
+        {
+            var response = await Http.GetAsync($"api/file/DownloadFile/{contractId}");
+            if (response.IsSuccessStatusCode)
+            {
+                var fileBytes = await response.Content.ReadAsByteArrayAsync();
+                var fileName = $"Contract_{clientId}.pdf";
+                var base64 = Convert.ToBase64String(fileBytes);
+
+                // Starting download in browser
+                await JS.InvokeVoidAsync("downloadFile", fileName, base64);
+            }
+            else
+            {
+                responseMessage = "Error downloading contract.";
+            }
+        }
+        catch (Exception ex)
+        {
+            responseMessage = "Error downloading contract: " + ex.Message;
         }
     }
 
