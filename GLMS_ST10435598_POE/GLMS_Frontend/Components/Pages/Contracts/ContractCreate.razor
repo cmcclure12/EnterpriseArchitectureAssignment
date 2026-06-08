@@ -123,7 +123,11 @@
                     Navigation.NavigateTo("/ContractHome");
                 }
                 else{
-                    errorMessage = "Error creating contract";
+                    
+                    var apiResponseError = await response.Content.ReadAsStringAsync();
+
+                    
+                    errorMessage = $"Server Error ({response.StatusCode}): {apiResponseError}";
                 }
                 
             }
@@ -137,4 +141,7 @@
             errorMessage = "Error creating contract: " + ex.Message;
         }
     }
+
+
+
     }

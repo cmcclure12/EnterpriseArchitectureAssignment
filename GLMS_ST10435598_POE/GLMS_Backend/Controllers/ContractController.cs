@@ -62,6 +62,7 @@ namespace GLMS_Backend.Controllers
         }
 
         [HttpPost]
+        [DisableRequestSizeLimit]
         public async Task<ActionResult> CreateContract([FromForm]ContractDto contractDto, IFormFile file) 
         {
             try

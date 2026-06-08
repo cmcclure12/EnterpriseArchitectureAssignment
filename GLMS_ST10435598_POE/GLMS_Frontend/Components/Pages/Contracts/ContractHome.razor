@@ -5,6 +5,7 @@
 @inject HttpClient Http
 @inject NavigationManager Navigation
 @inject NotificationService notificationService
+@inject IConfiguration Configuration
 @rendermode InteractiveServer
 @implements IDisposable
 
@@ -63,8 +64,9 @@
                     </select>
                 </td>
                 <td>
-                    <a href="api/file/DownloadFile/@item.Id" class="btn btn-sm btn-outline-info" download>
-                        <i class="bi bi-download"></i> Download Contract for Client ID: @item.ClientId
+                    <a href="@($"{Configuration["ApiBaseUrl"]}/api/file/DownloadFile/{item.Id}")"
+                       class="btn btn-sm btn-outline-info" download>
+                        <i class="bi bi-download"></i> Download Contract
                     </a>
                     @* <button class="btn btn-sm btn-primary" @onclick='() => Navigation.NavigateTo($"/ContractDetail/{item.Id}")'>View</button> *@
                     <button class="btn btn-sm btn-warning" @onclick='() => Navigation.NavigateTo($"/ContractEdit/{item.Id}")'>Edit</button>

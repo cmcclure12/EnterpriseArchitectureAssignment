@@ -6,9 +6,12 @@ namespace GLMS_Backend.Services
     public class FileService: IFileService
     {
         private readonly IWebHostEnvironment _environment;
+        private readonly string _uploadsPath;
         public FileService(IWebHostEnvironment environment)
         {
             _environment = environment;
+            var basePath = environment.WebRootPath ?? environment.ContentRootPath;
+            _uploadsPath = Path.Combine(basePath, "Uploads");
         }
         //===========================================================================================//
         //Saving a contract pdf file to the database
@@ -28,11 +31,11 @@ namespace GLMS_Backend.Services
                 throw new ArgumentException("Only PDF files are allowed.");
             }
             //creating the upload directory in wwwroot 
-            var uploadDirectory = Path.Combine(_environment.WebRootPath, "Uploads");
+            //var uploadDirectory = Path.Combine(_environment.WebRootPath, "Uploads");
 
-            if (!Directory.Exists(uploadDirectory)) 
+            if (!Directory.Exists(_uploadsPath)) 
             {
-                Directory.CreateDirectory(uploadDirectory);
+                Directory.CreateDirectory(_uploadsPath);
             }
 
             //string contractExtension = Path.GetExtension(contractPDF.FileName);
@@ -43,7 +46,7 @@ namespace GLMS_Backend.Services
             //saving the file with a unique name using GUID and returning the name of the file
             //var maxFileSize = 20 * 1024 * 1024; // 20 MB
             var uniqueFileName = $"Contract_{contractId}_{Guid.NewGuid()}{contractExtension}";
-            var filePath = Path.Combine(uploadDirectory, uniqueFileName);
+            var filePath = Path.Combine(_uploadsPath, uniqueFileName);
             await using var fileStream = new FileStream(filePath, FileMode.Create);
             await contractPDF.OpenReadStream().CopyToAsync(fileStream);
             return uniqueFileName;
@@ -75,7 +78,8 @@ namespace GLMS_Backend.Services
                 throw new ArgumentException("Invalid contract PDF path.");
             }
             //creating the full path and then returning it as a string
-            var filePath = Path.Combine(_environment.WebRootPath, "Uploads", contractPdfPath);
+            //var filePath = Path.Combine(_environment.WebRootPath, "Uploads", contractPdfPath);
+            var filePath = Path.Combine(_uploadsPath, contractPdfPath);
             if (!File.Exists(filePath))
             {
                 throw new FileNotFoundException("Contract PDF not found.", filePath);

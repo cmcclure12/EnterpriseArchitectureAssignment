@@ -17,7 +17,13 @@ builder.Configuration.GetConnectionString("DefaultConnection")?
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseSqlServer(connectionString));
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options => { }).AddMvcOptions(options => { options.MaxModelBindingCollectionSize = int.MaxValue; });
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.ValueLengthLimit = int.MaxValue;
+    options.MultipartBodyLengthLimit = int.MaxValue; 
+    options.MultipartHeadersLengthLimit = int.MaxValue;
+});
 builder.Services.AddSignalR();
 
 builder.Services.AddHttpClient<CurrencyConversionService>();
@@ -44,6 +50,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy.WithOrigins(
+                "https://localhost:7131",  
+                "http://localhost:5081",
                 "http://localhost:5000",
                 "http://frontend:8081")
             .AllowAnyHeader()
