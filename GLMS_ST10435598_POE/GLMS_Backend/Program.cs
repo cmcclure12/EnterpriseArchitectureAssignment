@@ -11,11 +11,19 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var dataDirectory = Path.Combine(builder.Environment.ContentRootPath, "Data");
+//var dataDirectory = Path.Combine(builder.Environment.ContentRootPath, "Data");
 
-var connectionString =
-builder.Configuration.GetConnectionString("DefaultConnection")?
-.Replace("[DataPath]", dataDirectory);
+//var connectionString =
+//builder.Configuration.GetConnectionString("DefaultConnection")?
+//.Replace("[DataPath]", dataDirectory);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (connectionString != null && connectionString.Contains("[DataPath]"))
+{
+    var dataDirectory = Path.Combine(builder.Environment.ContentRootPath, "Data");
+    connectionString = connectionString.Replace("[DataPath]", dataDirectory);
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseSqlServer(connectionString));
