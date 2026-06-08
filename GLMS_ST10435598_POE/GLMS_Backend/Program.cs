@@ -76,6 +76,8 @@ builder.Services.AddCors(options =>
                 "https://localhost:7131",  
                 "http://localhost:5081",
                 "http://localhost:5000",
+                "http://localhost:5001",        
+                "http://glms-frontend-web:8080", 
                 "http://frontend:8081")
             .AllowAnyHeader()
             .AllowAnyMethod()
@@ -92,12 +94,14 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-   // app.MapOpenApi();
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+//if (app.Environment.IsDevelopment())
+//{
+//   // app.MapOpenApi();
+//    app.UseSwagger();
+//    app.UseSwaggerUI();
+//}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
@@ -108,6 +112,26 @@ app.MapHub<NotificationHub>("/notificationHub");
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+    var retries = 10;
+    while (retries > 0)
+    {
+        try
+        {
+            db.Database.Migrate();
+            break;
+        }
+        catch
+        {
+            retries--;
+            Thread.Sleep(5000);
+        }
+    }
+}
 
 app.Run();
 public partial class Program { }

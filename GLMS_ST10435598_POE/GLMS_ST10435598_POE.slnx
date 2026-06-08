@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
   <Project Path="GLMS_Backend/GLMS_Backend.csproj" Id="d7512e25-d676-4b79-a2e9-2279d930f9aa" />
   <Project Path="GLMS_Frontend/GLMS_Frontend.csproj" Id="d7810bb0-757a-419f-90e4-86eca20227e1" />
   <Project Path="TechMove_Tests/TechMove_Tests.csproj" Id="3bf8a066-c3f2-4734-a420-77d25197d74c" />
