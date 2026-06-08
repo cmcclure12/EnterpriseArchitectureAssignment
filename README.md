@@ -12,3 +12,17 @@ TO RUN PROJECT:
 LOGIN PAGE-
 Username: admin
 Password: password123
+
+TO RUN IT:
+1. Clone or download the repository
+2. Open Docker Desktop and wait for the engine to start
+3. Open a terminal at the solution root 
+4. Run the following command:
+docker compose up --build
+
+5. Wait for all three containers to start 
+6. Open browser and navigate to:
+
+- Frontend: http://localhost:5001
+- Backend Swagger: http://localhost:5000/swagger
+- Or whichever port docker desktop provides under port in the containers table
