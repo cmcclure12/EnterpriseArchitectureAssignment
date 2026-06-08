@@ -10,10 +10,7 @@ builder.Services.AddRazorComponents()
 
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5001";
 
-//builder.Services.AddScoped(sp => new HttpClient
-//{
-//    BaseAddress = new Uri(apiBaseUrl)
-//});
+
 builder.Services.AddServerSideBlazor()
     .AddHubOptions(options =>
     {

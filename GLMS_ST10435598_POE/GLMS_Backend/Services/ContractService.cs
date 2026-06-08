@@ -14,8 +14,7 @@ namespace GLMS_Backend.Services
         private readonly IClientRepository _clientRepository;
         private readonly IContractFactory _contractFactory;
         private readonly IFileService _fileService;
-        //private readonly IHubContext<NotificationHub> _hubContext;
-        //private readonly IServiceRequestRepository _serviceRequestRepository;
+
         private readonly IContractNotifier _contractNotifier;
 
         public ContractService(IContractRepository contractRepository, IClientRepository clientRepository, IContractFactory contractFactory, IFileService fileService, IContractNotifier contractNotifier)
@@ -25,8 +24,7 @@ namespace GLMS_Backend.Services
             _contractFactory = contractFactory;
             _fileService = fileService;
             _contractNotifier = contractNotifier;
-            //_hubContext = hubContext;
-            //_serviceRequestRepository = serviceRequestRepository;
+  
         }
         //Getting contracts by different parameters
         public async Task <List<Contract>> GetAllContractsAsync()

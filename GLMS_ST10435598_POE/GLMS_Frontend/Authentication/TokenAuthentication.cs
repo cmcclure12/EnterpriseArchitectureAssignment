@@ -2,7 +2,6 @@
 {
     public class TokenAuthentication
     {
-        //public string? Token { get; private set; }
         private static string? _token;
 
         public void SetToken(string token)

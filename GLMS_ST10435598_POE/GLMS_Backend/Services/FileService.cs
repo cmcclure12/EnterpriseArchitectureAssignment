@@ -30,8 +30,7 @@ namespace GLMS_Backend.Services
             {
                 throw new ArgumentException("Only PDF files are allowed.");
             }
-            //creating the upload directory in wwwroot 
-            //var uploadDirectory = Path.Combine(_environment.WebRootPath, "Uploads");
+          
 
             if (!Directory.Exists(_uploadsPath)) 
             {
@@ -64,10 +63,7 @@ namespace GLMS_Backend.Services
             {
                 File.Delete(fullContractPath);
             }
-            //else 
-            //{
-            //    throw new FileNotFoundException("Contract PDF not found.", fullContractPath);
-            //}
+          
         }
 
         //Getting the full path of the pdf
@@ -78,7 +74,6 @@ namespace GLMS_Backend.Services
                 throw new ArgumentException("Invalid contract PDF path.");
             }
             //creating the full path and then returning it as a string
-            //var filePath = Path.Combine(_environment.WebRootPath, "Uploads", contractPdfPath);
             var filePath = Path.Combine(_uploadsPath, contractPdfPath);
             if (!File.Exists(filePath))
             {
